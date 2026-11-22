@@ -35,7 +35,7 @@ const deleteWorkspaceRowsBatch = async (
   tx: DatabaseClient = db,
 ): Promise<number> => {
   const tableSql = quotedTable(table)
-  const result = await tx.execute(sql`
+  const result = await tx.execute<Record<string, unknown>>(sql`
     DELETE FROM ${tableSql}
     WHERE "ctid" IN (
       SELECT "ctid"
@@ -53,7 +53,7 @@ const hasWorkspaceRows = async (
   workspaceId: string,
   tx: DatabaseClient = db,
 ): Promise<boolean> => {
-  const result = await tx.execute(sql`
+  const result = await tx.execute<Record<string, unknown>>(sql`
     SELECT 1
     FROM ${quotedTable(table)}
     WHERE "workspaceId" = ${workspaceId}
@@ -72,7 +72,7 @@ const deletePartitionedBatch = async (
   const table = quotedTable(spec.table)
   const result =
     spec.selector === "broadcastWorkspace"
-      ? await tx.execute(sql`
+      ? await tx.execute<Record<string, unknown>>(sql`
           DELETE FROM ${table}
           WHERE (${columns}) IN (
             SELECT ${sql.join(
@@ -89,7 +89,7 @@ const deletePartitionedBatch = async (
             FOR UPDATE OF recipient SKIP LOCKED
           )
         `)
-      : await tx.execute(sql`
+      : await tx.execute<Record<string, unknown>>(sql`
           DELETE FROM ${table}
           WHERE (${columns}) IN (
             SELECT ${columns}
@@ -109,7 +109,7 @@ const hasPartitionedWorkspaceRows = async (
 ): Promise<boolean> => {
   const result =
     spec.selector === "broadcastWorkspace"
-      ? await tx.execute(sql`
+      ? await tx.execute<Record<string, unknown>>(sql`
           SELECT 1
           FROM "ContactOnBroadcast" AS recipient
           INNER JOIN "Broadcast" AS broadcast
@@ -117,7 +117,7 @@ const hasPartitionedWorkspaceRows = async (
           WHERE broadcast."workspaceId" = ${workspaceId}
           LIMIT 1
         `)
-      : await tx.execute(sql`
+      : await tx.execute<Record<string, unknown>>(sql`
           SELECT 1
           FROM ${quotedTable(spec.table)}
           WHERE "workspaceId" = ${workspaceId}
@@ -150,7 +150,7 @@ const deleteAnalyticsSlice = async (
   tx: DatabaseClient = db,
 ): Promise<number> => {
   await liftDecompressionLimit(tx)
-  const result = await tx.execute(sql`
+  const result = await tx.execute<Record<string, unknown>>(sql`
     DELETE FROM ${quotedTable(table)}
     WHERE "workspaceId" = ${workspaceId}
       AND "occurredAt" >= ${from}
