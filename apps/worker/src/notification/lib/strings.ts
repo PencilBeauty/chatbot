@@ -7,6 +7,8 @@ const strings = {
     sentAttachments: (count: number) => `Sent ${count} attachments`,
     assignedConversation: "You were assigned a conversation",
     newOrder: (number: number) => `New order #${number}`,
+    postFailed: "Post failed to publish",
+    postNeedsReview: "A post needs your review",
   },
   vi: {
     newMessage: "Tin nhắn mới",
@@ -16,6 +18,8 @@ const strings = {
     sentAttachments: (count: number) => `Đã gửi ${count} tệp đính kèm`,
     assignedConversation: "Bạn đã được gán một cuộc trò chuyện",
     newOrder: (number: number) => `Đơn hàng mới #${number}`,
+    postFailed: "Đăng bài thất bại",
+    postNeedsReview: "Một bài đăng cần bạn xem lại",
   },
   ar: {
     newMessage: "رسالة جديدة",
@@ -25,6 +29,8 @@ const strings = {
     sentAttachments: (count: number) => `أرسل ${count} مرفقات`,
     assignedConversation: "تم تعيين محادثة لك",
     newOrder: (number: number) => `طلب جديد #${number}`,
+    postFailed: "فشل نشر المنشور",
+    postNeedsReview: "منشور يحتاج إلى مراجعتك",
   },
   da: {
     newMessage: "Ny besked",
@@ -34,6 +40,8 @@ const strings = {
     sentAttachments: (count: number) => `Sendte ${count} vedhæftede filer`,
     assignedConversation: "Du blev tildelt en samtale",
     newOrder: (number: number) => `Ny ordre #${number}`,
+    postFailed: "Opslaget kunne ikke udgives",
+    postNeedsReview: "Et opslag kræver din gennemgang",
   },
   de: {
     newMessage: "Neue Nachricht",
@@ -43,6 +51,8 @@ const strings = {
     sentAttachments: (count: number) => `Hat ${count} Anhänge gesendet`,
     assignedConversation: "Dir wurde eine Unterhaltung zugewiesen",
     newOrder: (number: number) => `Neue Bestellung #${number}`,
+    postFailed: "Beitrag konnte nicht veröffentlicht werden",
+    postNeedsReview: "Ein Beitrag benötigt Ihre Prüfung",
   },
   es: {
     newMessage: "Nuevo mensaje",
@@ -52,6 +62,8 @@ const strings = {
     sentAttachments: (count: number) => `Envió ${count} archivos adjuntos`,
     assignedConversation: "Se te asignó una conversación",
     newOrder: (number: number) => `Nuevo pedido #${number}`,
+    postFailed: "No se pudo publicar la publicación",
+    postNeedsReview: "Una publicación necesita tu revisión",
   },
   fi: {
     newMessage: "Uusi viesti",
@@ -61,6 +73,8 @@ const strings = {
     sentAttachments: (count: number) => `Lähetti ${count} liitettä`,
     assignedConversation: "Sinulle osoitettiin keskustelu",
     newOrder: (number: number) => `Uusi tilaus #${number}`,
+    postFailed: "Julkaisun julkaiseminen epäonnistui",
+    postNeedsReview: "Julkaisu odottaa tarkistustasi",
   },
   fr: {
     newMessage: "Nouveau message",
@@ -70,6 +84,8 @@ const strings = {
     sentAttachments: (count: number) => `A envoyé ${count} pièces jointes`,
     assignedConversation: "Une conversation vous a été assignée",
     newOrder: (number: number) => `Nouvelle commande #${number}`,
+    postFailed: "Échec de la publication",
+    postNeedsReview: "Une publication nécessite votre vérification",
   },
   he: {
     newMessage: "הודעה חדשה",
@@ -79,6 +95,8 @@ const strings = {
     sentAttachments: (count: number) => `שלח ${count} קבצים מצורפים`,
     assignedConversation: "הוקצתה לך שיחה",
     newOrder: (number: number) => `הזמנה חדשה #${number}`,
+    postFailed: "פרסום הפוסט נכשל",
+    postNeedsReview: "פוסט דורש את בדיקתך",
   },
   id: {
     newMessage: "Pesan baru",
@@ -88,6 +106,8 @@ const strings = {
     sentAttachments: (count: number) => `Mengirim ${count} lampiran`,
     assignedConversation: "Anda ditugaskan sebuah percakapan",
     newOrder: (number: number) => `Pesanan baru #${number}`,
+    postFailed: "Postingan gagal dipublikasikan",
+    postNeedsReview: "Sebuah postingan perlu Anda tinjau",
   },
   it: {
     newMessage: "Nuovo messaggio",
@@ -97,6 +117,8 @@ const strings = {
     sentAttachments: (count: number) => `Ha inviato ${count} allegati`,
     assignedConversation: "Ti è stata assegnata una conversazione",
     newOrder: (number: number) => `Nuovo ordine #${number}`,
+    postFailed: "Pubblicazione del post non riuscita",
+    postNeedsReview: "Un post richiede la tua verifica",
   },
   ja: {
     newMessage: "新しいメッセージ",
@@ -107,6 +129,8 @@ const strings = {
       `${count}件の添付ファイルを送信しました`,
     assignedConversation: "会話が割り当てられました",
     newOrder: (number: number) => `新しい注文 #${number}`,
+    postFailed: "投稿の公開に失敗しました",
+    postNeedsReview: "確認が必要な投稿があります",
   },
   nl: {
     newMessage: "Nieuw bericht",
@@ -116,6 +140,8 @@ const strings = {
     sentAttachments: (count: number) => `Heeft ${count} bijlagen verzonden`,
     assignedConversation: "Er is een gesprek aan je toegewezen",
     newOrder: (number: number) => `Nieuwe bestelling #${number}`,
+    postFailed: "Bericht kon niet worden gepubliceerd",
+    postNeedsReview: "Een bericht heeft uw controle nodig",
   },
   "pt-BR": {
     newMessage: "Nova mensagem",
@@ -125,6 +151,8 @@ const strings = {
     sentAttachments: (count: number) => `Enviou ${count} anexos`,
     assignedConversation: "Uma conversa foi atribuída a você",
     newOrder: (number: number) => `Novo pedido #${number}`,
+    postFailed: "Falha ao publicar a postagem",
+    postNeedsReview: "Uma postagem precisa da sua revisão",
   },
   "pt-PT": {
     newMessage: "Nova mensagem",
@@ -134,6 +162,8 @@ const strings = {
     sentAttachments: (count: number) => `Enviou ${count} anexos`,
     assignedConversation: "Foi-lhe atribuída uma conversa",
     newOrder: (number: number) => `Nova encomenda #${number}`,
+    postFailed: "Falha ao publicar a publicação",
+    postNeedsReview: "Uma publicação precisa da sua revisão",
   },
   ro: {
     newMessage: "Mesaj nou",
@@ -143,6 +173,8 @@ const strings = {
     sentAttachments: (count: number) => `A trimis ${count} atașamente`,
     assignedConversation: "Ți-a fost atribuită o conversație",
     newOrder: (number: number) => `Comandă nouă #${number}`,
+    postFailed: "Postarea nu a putut fi publicată",
+    postNeedsReview: "O postare necesită verificarea ta",
   },
   sv: {
     newMessage: "Nytt meddelande",
@@ -152,6 +184,8 @@ const strings = {
     sentAttachments: (count: number) => `Skickade ${count} bilagor`,
     assignedConversation: "Du tilldelades en konversation",
     newOrder: (number: number) => `Ny beställning #${number}`,
+    postFailed: "Inlägget kunde inte publiceras",
+    postNeedsReview: "Ett inlägg behöver granskas av dig",
   },
   tr: {
     newMessage: "Yeni mesaj",
@@ -161,6 +195,8 @@ const strings = {
     sentAttachments: (count: number) => `${count} ek gönderdi`,
     assignedConversation: "Size bir görüşme atandı",
     newOrder: (number: number) => `Yeni sipariş #${number}`,
+    postFailed: "Gönderi yayınlanamadı",
+    postNeedsReview: "Bir gönderi incelemenizi bekliyor",
   },
   "zh-CN": {
     newMessage: "新消息",
@@ -170,6 +206,8 @@ const strings = {
     sentAttachments: (count: number) => `发送了 ${count} 个附件`,
     assignedConversation: "已为您分配一个对话",
     newOrder: (number: number) => `新订单 #${number}`,
+    postFailed: "帖子发布失败",
+    postNeedsReview: "有一条帖子需要您确认",
   },
   "zh-TW": {
     newMessage: "新訊息",
@@ -179,6 +217,8 @@ const strings = {
     sentAttachments: (count: number) => `傳送了 ${count} 個附件`,
     assignedConversation: "已為您指派一個對話",
     newOrder: (number: number) => `新訂單 #${number}`,
+    postFailed: "貼文發佈失敗",
+    postNeedsReview: "有一則貼文需要您確認",
   },
 } as const
 

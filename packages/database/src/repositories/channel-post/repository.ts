@@ -1,3 +1,4 @@
+import type { ChannelPostContentType } from "@chatbotx.io/utils/channel-post"
 import {
   and,
   type DatabaseClient,
@@ -6,16 +7,30 @@ import {
   eq,
   ilike,
   inArray,
+  isNull,
   lt,
   or,
   sql,
 } from "../../client"
-import { channelPostModel, inboxModel } from "../../schema"
+import {
+  channelPostModel,
+  inboxModel,
+  socialPostTargetModel,
+} from "../../schema"
 import { likeContains } from "../../utils"
 
 export type ChannelPostMetadata = {
   caption: string | null
   mediaType: string | null
+  permalink: string | null
+  publishedAt: Date | null
+  thumbnail: string | null
+}
+
+/** What a publish already knows about the post it just made. */
+export type PublishedChannelPostKnown = {
+  caption: string | null
+  contentType: ChannelPostContentType | null
   permalink: string | null
   publishedAt: Date | null
   thumbnail: string | null
@@ -37,15 +52,21 @@ export const channelPostRepository = {
     input: { channel: string; externalPostId: string; workspaceId: string },
     tx: DatabaseClient = db,
   ): Promise<{
+    hideComments: boolean
+    hidePhoneComments: boolean
     id: string
     integrationId: string
     metadataFetchedAt: Date | null
+    skipComments: boolean
   } | null> {
     const [row] = await tx
       .select({
+        hideComments: channelPostModel.hideComments,
+        hidePhoneComments: channelPostModel.hidePhoneComments,
         id: channelPostModel.id,
         integrationId: channelPostModel.integrationId,
         metadataFetchedAt: channelPostModel.metadataFetchedAt,
+        skipComments: channelPostModel.skipComments,
       })
       .from(channelPostModel)
       .where(
@@ -116,6 +137,87 @@ export const channelPostRepository = {
     return row?.id ?? null
   },
 
+  /**
+   * Creates the row of a post we just published, or reuses the one a sync
+   * already made, and fills only the columns still NULL with what the publish
+   * knows: synced data is never overwritten. Always returns the row id.
+   */
+  async upsertPublished(
+    input: {
+      channel: string
+      externalPostId: string
+      inboxId: string
+      integrationId: string
+      known: PublishedChannelPostKnown
+      sourceAccountId: string
+      workspaceId: string
+    },
+    tx: DatabaseClient = db,
+  ): Promise<string | null> {
+    const { known, ...identity } = input
+    const [row] = await tx
+      .insert(channelPostModel)
+      .values({ ...identity, ...known, metadataAttemptedAt: new Date() })
+      .onConflictDoUpdate({
+        target: [
+          channelPostModel.workspaceId,
+          channelPostModel.channel,
+          channelPostModel.externalPostId,
+        ],
+        set: {
+          caption: sql`COALESCE(${channelPostModel.caption}, excluded."caption")`,
+          contentType: sql`COALESCE(${channelPostModel.contentType}, excluded."contentType")`,
+          permalink: sql`COALESCE(${channelPostModel.permalink}, excluded."permalink")`,
+          publishedAt: sql`COALESCE(${channelPostModel.publishedAt}, excluded."publishedAt")`,
+          thumbnail: sql`COALESCE(${channelPostModel.thumbnail}, excluded."thumbnail")`,
+        },
+      })
+      .returning({ id: channelPostModel.id })
+
+    return row?.id ?? null
+  },
+
+  /** Counts one more comment carrying a phone number, atomically. */
+  async incrementPhoneCommentsCount(
+    input: { id: string; workspaceId: string },
+    tx: DatabaseClient = db,
+  ): Promise<void> {
+    await tx
+      .update(channelPostModel)
+      .set({
+        phoneCommentsCount: sql`${channelPostModel.phoneCommentsCount} + 1`,
+      })
+      .where(
+        and(
+          eq(channelPostModel.id, input.id),
+          channelPostScope(input.workspaceId),
+        ),
+      )
+  },
+
+  /**
+   * Sets the phone-comment count to a value counted from the comments
+   * themselves (the repair of a count that fell short); a post already at the
+   * value is not written.
+   */
+  async setPhoneCommentsCount(
+    input: { count: number; id: string; workspaceId: string },
+    tx: DatabaseClient = db,
+  ): Promise<boolean> {
+    const rows = await tx
+      .update(channelPostModel)
+      .set({ phoneCommentsCount: input.count })
+      .where(
+        and(
+          eq(channelPostModel.id, input.id),
+          channelPostScope(input.workspaceId),
+          sql`${channelPostModel.phoneCommentsCount} IS DISTINCT FROM ${input.count}`,
+        ),
+      )
+      .returning({ id: channelPostModel.id })
+    return rows.length > 0
+  },
+
   async updateIntegrationIfChanged(
     input: {
       channel: string
@@ -171,22 +273,33 @@ export const channelPostRepository = {
     return (result.rowCount ?? 0) > 0
   },
 
+  /**
+   * Fills the metadata of a bare post (the first-comment fetch). Fenced on
+   * `metadataFetchedAt IS NULL`: a listing sync that finished meanwhile wrote
+   * fuller, newer values and stamped it, so a slower fetch must not overwrite
+   * them. Returns whether the row was written.
+   */
   async saveMetadata(
     input: { id: string; metadata: ChannelPostMetadata; workspaceId: string },
     tx: DatabaseClient = db,
-  ): Promise<void> {
-    await tx
+  ): Promise<boolean> {
+    const updated = await tx
       .update(channelPostModel)
       .set({
         ...input.metadata,
+        // A thumbnail the sync already re-hosted is never replaced by "none".
+        thumbnail: sql`COALESCE(${input.metadata.thumbnail}::text, ${channelPostModel.thumbnail})`,
         metadataFetchedAt: new Date(),
       })
       .where(
         and(
           eq(channelPostModel.id, input.id),
           channelPostScope(input.workspaceId),
+          isNull(channelPostModel.metadataFetchedAt),
         ),
       )
+      .returning({ id: channelPostModel.id })
+    return updated.length > 0
   },
 
   async markMetadataAttempt(
@@ -207,6 +320,7 @@ export const channelPostRepository = {
   async listFilterOptions(
     input: {
       cursor?: ChannelPostFilterCursor
+      inboxId?: string
       limit: number
       search?: string
       workspaceId: string
@@ -215,6 +329,9 @@ export const channelPostRepository = {
   ) {
     const channelPostSortAt = sql<string>`COALESCE(${channelPostModel.publishedAt}, ${channelPostModel.createdAt})`
     const conditions = [channelPostScope(input.workspaceId)]
+    if (input.inboxId) {
+      conditions.push(eq(channelPostModel.inboxId, input.inboxId))
+    }
     if (input.search) {
       conditions.push(
         ilike(channelPostModel.caption, likeContains(input.search)),
@@ -290,5 +407,33 @@ export const channelPostRepository = {
           inArray(channelPostModel.id, ids),
         ),
       )
+  },
+
+  /**
+   * Whether a target published from Posts produced this stored post. The join
+   * is scoped to the workspace on both sides, so a post id of another workspace
+   * never matches.
+   */
+  async isPublishedFromPosts(
+    input: { channelPostId: string; workspaceId: string },
+    tx: DatabaseClient = db,
+  ): Promise<boolean> {
+    const [row] = await tx
+      .select({ id: socialPostTargetModel.id })
+      .from(socialPostTargetModel)
+      .innerJoin(
+        channelPostModel,
+        eq(channelPostModel.id, socialPostTargetModel.channelPostId),
+      )
+      .where(
+        and(
+          eq(socialPostTargetModel.workspaceId, input.workspaceId),
+          eq(socialPostTargetModel.channelPostId, input.channelPostId),
+          channelPostScope(input.workspaceId),
+        ),
+      )
+      .limit(1)
+
+    return row !== undefined
   },
 }

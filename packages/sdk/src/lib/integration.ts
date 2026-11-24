@@ -16,6 +16,8 @@ import type {
   BulkThreadControlLimits,
   BulkThreadControlResult,
   ChannelPostDetails,
+  ChannelPostListItem,
+  ChannelPostListPage,
   CommentAnchor,
   Context,
   HandleRequestProps,
@@ -53,7 +55,12 @@ const sleep = (ms: number): Promise<void> =>
 // Channel handler types
 // ---------------------------------------------------------------------------
 
-export type ChannelHandlerGroup = "message" | "conversation" | "contact" | "bot"
+export type ChannelHandlerGroup =
+  | "message"
+  | "conversation"
+  | "contact"
+  | "bot"
+  | "post"
 
 export type RichResponseContentAttributes = {
   executionId: string
@@ -522,6 +529,33 @@ export type BotHandlers<IAuth extends AuthValue> = {
   >
 }
 
+/**
+ * Reading a channel's own posts for the Posts menu. Separate from the contact
+ * handlers: it lists posts of the connected account (with their counts), while
+ * `contact.getPostDetails` describes one post a contact commented on.
+ */
+export type PostHandlers<IAuth extends AuthValue> = {
+  /** One page of the account's posts, newest first. */
+  listPosts: Handler<
+    {
+      ctx: Context<IAuth>
+      data: { cursor?: string; limit: number }
+    },
+    ChannelPostListPage
+  >
+  /**
+   * One post of the account by its external id, with the same fields the
+   * listing reports. Throws a `ChannelError`; only the `NOT_FOUND` category
+   * means the channel confirmed the post is gone. A channel whose "does not
+   * exist" answer also covers a missing permission (the Graph API's) never
+   * raises it, so a caller must not mark a post removed on any other failure.
+   */
+  getPost: Handler<
+    { ctx: Context<IAuth>; data: { postId: string } },
+    ChannelPostListItem
+  >
+}
+
 export type IChannel<
   IAuth extends AuthValue,
   TStep extends SendFlowStepData = SendFlowStepData,
@@ -531,6 +565,7 @@ export type IChannel<
   conversation?: Partial<ConversationHandlers<IAuth>>
   contact?: Partial<ContactHandlers<IAuth>>
   bot?: Partial<BotHandlers<IAuth>>
+  post?: Partial<PostHandlers<IAuth>>
 }
 
 // ---------------------------------------------------------------------------
@@ -596,6 +631,7 @@ export type IntegrationHandlerMap<T> =
         conversation: ConversationHandlers<IAuth>
         contact: ContactHandlers<IAuth>
         bot: BotHandlers<IAuth>
+        post: PostHandlers<IAuth>
       }
     : never
 

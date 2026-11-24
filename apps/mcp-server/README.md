@@ -71,7 +71,7 @@ Every `tools/list` definition also includes a human-readable `title` and explici
 
 ## Available tools
 
-Tool names are derived from the OpenAPI `operationId` converted to `snake_case` (e.g. `tags.list` → `tags_list`). The current default set has 52 tools:
+Tool names are derived from the OpenAPI `operationId` converted to `snake_case` (e.g. `tags.list` → `tags_list`). The current default set has 53 tools:
 
 ### Capabilities
 
@@ -100,6 +100,7 @@ Tool names are derived from the OpenAPI `operationId` converted to `snake_case` 
 | `analytics_flow_stats` | Get flow analytics |
 | `analytics_broadcast_stats` | Get broadcast stats |
 | `analytics_sequence_step_stats` | Get sequence step stats |
+| `post_analytics_summary` | Get post analytics summary |
 
 ### Broadcasts
 

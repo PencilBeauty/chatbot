@@ -169,6 +169,8 @@ const updateInput = {
     notifyAdmin: true,
     newMessageToHuman: false,
     newOrder: false,
+    postFailed: false,
+    postNeedsReview: false,
   },
   notificationChannels: {
     messenger: false,
@@ -456,6 +458,8 @@ describe("updateWorkspaceMemberAction", () => {
         notifyAdmin: false,
         newMessageToHuman: false,
         newOrder: false,
+        postFailed: false,
+        postNeedsReview: false,
       },
       notificationChannels: {
         messenger: false,

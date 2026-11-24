@@ -109,6 +109,8 @@ const DEFAULT_MEMBER_NOTIFICATION_TYPES = {
   notifyAdmin: true,
   newMessageToHuman: true,
   newOrder: true,
+  postFailed: true,
+  postNeedsReview: true,
 }
 const DEFAULT_MEMBER_NOTIFICATION_CHANNELS = {
   messenger: true,

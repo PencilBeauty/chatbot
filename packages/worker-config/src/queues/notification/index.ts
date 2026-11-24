@@ -12,6 +12,8 @@ export const NotificationJobAction = {
   notifyIncomingMessage: "notifyIncomingMessage",
   notifyConversationAssigned: "notifyConversationAssigned",
   notifyNewOrder: "notifyNewOrder",
+  notifyPostFailed: "notifyPostFailed",
+  notifyPostNeedsReview: "notifyPostNeedsReview",
 } as const
 
 export type NotificationJobNotifyIncomingMessage = {
@@ -53,6 +55,30 @@ export type NotificationJobNotifyNewOrder = {
   }
 }
 
+/** The target of a composed post a push is about; `attempt` is its publish attempt number. */
+type NotificationPostTargetData = {
+  workspaceId: string
+  socialPostId: string
+  targetId: string
+  attempt: number
+}
+
+/** A destination of a composed post failed for good. Pushed to the members who turned on "Post failed". */
+export type NotificationJobNotifyPostFailed = {
+  type: typeof NotificationJobAction.notifyPostFailed
+  data: NotificationPostTargetData
+}
+
+/** A destination's publish could not be confirmed and waits for a person. */
+export type NotificationJobNotifyPostNeedsReview = {
+  type: typeof NotificationJobAction.notifyPostNeedsReview
+  data: NotificationPostTargetData
+}
+
+export type NotificationJobPost =
+  | NotificationJobNotifyPostFailed
+  | NotificationJobNotifyPostNeedsReview
+
 /** The jobs about a conversation — every one but a new order. */
 export type NotificationJobConversation =
   | NotificationJobNotifyIncomingMessage
@@ -61,10 +87,18 @@ export type NotificationJobConversation =
 export type NotificationJobData =
   | NotificationJobConversation
   | NotificationJobNotifyNewOrder
+  | NotificationJobPost
 
 /** One push per order, however many times placement is retried. */
 export const getNewOrderNotificationJobId = (orderId: string): string =>
   `new-order-${orderId}`
+
+/** One push per target and publish attempt, however many times the result is stored or recovered. */
+export const getPostNotificationJobId = (
+  action: NotificationJobPost["type"],
+  targetId: string,
+  attempt: number,
+): string => `social-post-${action}-${targetId}-${attempt}`
 
 export const notificationQueue = isNoRedisEnv()
   ? fakeQueue

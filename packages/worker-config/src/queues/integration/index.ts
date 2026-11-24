@@ -1133,6 +1133,13 @@ export type IntegrationJobProcessCommentAutomation = {
      */
     moderationChecked?: boolean
     /**
+     * The post's own settings already hide this comment, so the automation's
+     * hide rules must not run: they would hide it a second time and, with
+     * `showCommentsAfter`, later unhide a comment the post wants hidden. The
+     * automation still replies.
+     */
+    postHidesComment?: boolean
+    /**
      * The run belongs to a missed-comment replay. Set on the payload the AI
      * moderation job carries, so it and the resumed run keep the replay's low
      * priority after leaving the replay's async context.

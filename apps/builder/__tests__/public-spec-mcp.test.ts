@@ -77,6 +77,8 @@ function isWorkspaceTokenOperation(operation: McpSpecOperation): boolean {
 const HITL_NONE_WRITE_ALLOWLIST: Record<string, true> = {
   "aiFiles.search": true,
   "broadcasts.previewRecurrence": true,
+  "channelPostManagement.exportComments": true,
+  "channelPostManagement.mergeComments": true,
   "contacts.search": true,
   "flows.validate": true,
   "inboundWebhooks.previewMapping": true,
@@ -95,8 +97,10 @@ const HITL_NONE_WRITE_ALLOWLIST: Record<string, true> = {
 // integration without a `search_tools` round trip. Bumped 48 -> 52 when
 // `pipelines.list`/`pipelines.listItems`/`pipelines.createItem`/
 // `pipelines.moveItem` joined the default set so an agent can drive a CRM
-// board without a `search_tools` round trip.
-const MAX_DEFAULT_VISIBLE_OPERATIONS = 52
+// board without a `search_tools` round trip. Bumped 52 -> 53 when
+// `postAnalytics.summary` joined it (the one post-analytics read an agent
+// reaches for first; the rest stay behind `search_tools`).
+const MAX_DEFAULT_VISIBLE_OPERATIONS = 53
 
 const MCP_SERVER_ROOT = join(import.meta.dirname, "..", "..", "mcp-server")
 const MCP_README_PATH = join(MCP_SERVER_ROOT, "README.md")
@@ -298,6 +302,8 @@ describe("x-mcp outbound policy", () => {
       "miniApps.publishWhatsapp",
       "miniApps.publishWhatsappDraft",
       "miniApps.pushWhatsappDraft",
+      "postFeeds.resume",
+      "socialPosts.publish",
       "whatsappChannels.sendCapiTestEvent",
     ])
   })
