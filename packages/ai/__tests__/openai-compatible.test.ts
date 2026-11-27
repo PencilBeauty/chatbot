@@ -46,6 +46,7 @@ describe("OpenAI-compatible model helper", () => {
       name: "lmstudio",
       baseURL: "http://localhost:1234/v1",
       apiKey: undefined,
+      transformRequestBody: expect.any(Function),
     })
     expect(providerModelMock).toHaveBeenCalledWith("local-model")
   })
@@ -64,6 +65,7 @@ describe("OpenAI-compatible model helper", () => {
       name: "nim",
       baseURL: "https://example.com/v1",
       apiKey: "provider-key",
+      transformRequestBody: expect.any(Function),
     })
   })
 
@@ -81,6 +83,7 @@ describe("OpenAI-compatible model helper", () => {
       name: "custom",
       baseURL: "https://llm.wokushop.com/v1",
       apiKey: "woku-key",
+      transformRequestBody: expect.any(Function),
     })
     expect(providerModelMock).toHaveBeenLastCalledWith("gpt-4o-mini")
   })

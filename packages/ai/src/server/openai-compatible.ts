@@ -9,6 +9,31 @@ class InvalidOpenaiCompatibleAuthError extends Error {
   }
 }
 
+export function stripAssistantReasoning(
+  body: Record<string, unknown>,
+): Record<string, unknown> {
+  if (!Array.isArray(body.messages)) {
+    return body
+  }
+  return {
+    ...body,
+    messages: body.messages.map((message: unknown) => {
+      if (
+        message === null ||
+        typeof message !== "object" ||
+        !("reasoning_content" in message)
+      ) {
+        return message
+      }
+      const { reasoning_content: _reasoning, ...rest } = message as Record<
+        string,
+        unknown
+      >
+      return rest
+    }),
+  }
+}
+
 export function createOpenaiCompatibleModelInstance(props: {
   integration: IntegrationOpenaiCompatibleModel
   modelId: string
@@ -19,19 +44,20 @@ export function createOpenaiCompatibleModelInstance(props: {
     throw new InvalidOpenaiCompatibleAuthError()
   }
   const apiKey = authParsed.success ? authParsed.data.secretText : undefined
-  const transformRequestBody =
-    integration.preset === "nearai"
-      ? (body: Record<string, unknown>) => {
-          const { reasoning_effort, ...rest } = body
-          return rest
-        }
-      : undefined
+  const transformRequestBody = (body: Record<string, unknown>) => {
+    const withoutReasoning = stripAssistantReasoning(body)
+    if (integration.preset !== "nearai") {
+      return withoutReasoning
+    }
+    const { reasoning_effort, ...rest } = withoutReasoning
+    return rest
+  }
 
   const provider = createOpenAICompatible({
     name: integration.preset || "openai-compatible",
     baseURL: integration.baseURL,
     apiKey,
-    ...(transformRequestBody ? { transformRequestBody } : {}),
+    transformRequestBody,
   })
 
   return provider(modelId)
