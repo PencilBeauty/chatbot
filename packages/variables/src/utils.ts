@@ -77,6 +77,9 @@ import { toPublicStorageUrl } from "./helpers/storage-url"
 import { logger } from "./logger"
 import type { ContactVariableContext, ReplaceVariableProps } from "./schema"
 
+// Weekday first so an AI prompt can resolve "next Wednesday" without date arithmetic.
+const CURRENT_TIME_FORMAT = "EEEE yyyy-MM-dd HH:mm:ss"
+
 const LOCALE_SEPARATOR_RE = /[-_]/
 // Exported so javascript-interpolation.ts scans the same placeholder syntax as
 // the message-text path. Built (global, for `matchAll`/`replace`) from the
@@ -608,7 +611,7 @@ export const getSystemFieldValue = async (
     case systemFieldTypes.enum.avatar:
       return await resolveVariableContactAvatarUrl(context)
     case systemFieldTypes.enum.current_time:
-      return formatWithFallback(new Date(), timezone, DATE_TIME_FORMAT)
+      return formatWithFallback(new Date(), timezone, CURRENT_TIME_FORMAT)
     case systemFieldTypes.enum.workspace_name:
     case systemFieldTypes.enum.account_name:
       return workspace?.name ?? null
