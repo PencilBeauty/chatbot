@@ -8,7 +8,7 @@ import { env } from "../../env"
 import { createReplyModel } from "../../lib/ai/reply-model"
 import { logger } from "../../lib/logger"
 
-const IMAGE_READER_MAX_OUTPUT_TOKENS = 800
+const IMAGE_READER_MAX_OUTPUT_TOKENS = 4096
 
 async function assertImageWithinLimit(data: HeavyJobAnalyzeImage["data"]) {
   if (data.sizeBytes > env.HEAVY_MAX_IMAGE_BYTES) {
