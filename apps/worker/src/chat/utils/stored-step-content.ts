@@ -61,6 +61,8 @@ export const resolveStoredStepContent = (
     case stepTypes.enum.sendText:
     case stepTypes.enum.whatsappCallButton:
       return { contentType: contentTypes.enum.text, text: step.text }
+    case stepTypes.enum.sendQuickReply:
+      return { contentType: contentTypes.enum.text, text: step.message }
     case stepTypes.enum.whatsappLocation:
       return toStoredLocation(step)
     // The text alone reads like any other reply, so the message is marked: the
