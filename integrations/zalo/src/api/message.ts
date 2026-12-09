@@ -14,6 +14,7 @@ import imageSize from "image-size"
 import { ZALO_API_ENDPOINTS } from "../constants"
 import { handleZaloError, ZaloException } from "../lib/exception"
 import { ZaloHttpClient } from "../lib/http-client"
+import { logger } from "../lib/logger"
 import type { ZaloAuthValue } from "../schema/definition"
 import type {
   MessageAttachment,
@@ -39,6 +40,43 @@ export const sendMessageToZaloOA = (
     )
   })
 
+const ATTACHMENT_DOWNLOAD_ATTEMPTS = 4
+const ATTACHMENT_RETRY_DELAY_MS = 1500
+
+const downloadAttachment = async (
+  url: string,
+  accessToken: string,
+): Promise<{ bytes: ArrayBuffer; mimeType: string }> => {
+  for (let attempt = 1; attempt <= ATTACHMENT_DOWNLOAD_ATTEMPTS; attempt++) {
+    const response = await globalThis.fetch(url, {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        "User-Agent": "Mozilla/5.0 (compatible; ChatbotX/1.0)",
+      },
+    })
+    if (!response.ok) {
+      throw new ZaloException(`Failed to fetch attachment: ${response.status}`)
+    }
+    const bytes = await response.arrayBuffer()
+    if (bytes.byteLength > 0) {
+      if (attempt > 1) {
+        logger.info({ attempt }, "Zalo attachment downloaded after retry")
+      }
+      return {
+        bytes,
+        mimeType: response.headers.get("content-type") ?? "image/png",
+      }
+    }
+    logger.warn({ attempt }, "Zalo attachment body is empty")
+    if (attempt < ATTACHMENT_DOWNLOAD_ATTEMPTS) {
+      await new Promise((resolve) =>
+        setTimeout(resolve, ATTACHMENT_RETRY_DELAY_MS),
+      )
+    }
+  }
+  throw new ZaloException("Attachment body is empty after retries")
+}
+
 export const getMessageAttachmentEntity = ({
   ctx,
   attachment,
@@ -51,28 +89,16 @@ export const getMessageAttachmentEntity = ({
       throw new ZaloException("No attachment URL found")
     }
 
-    const response = await fetch(attachment.payload.url, {
-      headers: {
-        Authorization: `Bearer ${ctx.auth.tokens.accessToken}`,
-        "User-Agent": "Mozilla/5.0 (compatible; ChatbotX/1.0)",
-      },
-    })
-
-    if (!response.ok) {
-      throw new ZaloException(`Failed to fetch attachment: ${response.status}`)
-    }
-
-    if (!response.body) {
-      throw new ZaloException("No response body received")
-    }
-
-    const declaredMimeType = response.headers.get("content-type") ?? "image/png"
+    const { bytes, mimeType } = await downloadAttachment(
+      attachment.payload.url,
+      ctx.auth.tokens.accessToken,
+    )
     const isPhotoMessage = attachment.type === "image"
     const stored = await storeIncomingImage({
       uploader: ctx.uploader,
       key: `${getMediaStoragePrefix(ctx)}/${createId()}`,
-      bytes: await response.arrayBuffer(),
-      mimeType: declaredMimeType,
+      bytes,
+      mimeType,
       profile: isPhotoMessage ? "media" : "original",
       acl: "public-read",
     })
