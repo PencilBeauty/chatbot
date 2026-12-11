@@ -1635,6 +1635,21 @@ const persistMessage = async (
     }
   }
 
+  // The echo of our own send raced ahead of updateSourceId, so the send's row
+  // still has no sourceId and this echo was stored as a second copy. Drop the
+  // copy: updateSourceId stamps the original row once the send returns.
+  if (isOwnSendEcho) {
+    const parent = {
+      id: message.id,
+      workspaceId: inbox.workspaceId,
+      conversationId: conversation.id,
+      createdAt: message.createdAt,
+    }
+    await repository.deleteAttachmentsByMessageId(parent)
+    await repository.deleteById(message.id, inbox.workspaceId, message.createdAt)
+    return { message, isNew: false }
+  }
+
   if (isNew && !isOwnSendEcho) {
     await persistNewMessageSideEffects({ ...props, message })
 
