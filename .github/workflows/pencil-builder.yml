@@ -1,0 +1,61 @@
+name: Build Pencil builder image
+
+# Builds only the patched builder: its compile needs more memory than a laptop
+# has. Bump IMAGE_TAG and push to rebuild.
+on:
+  push:
+    branches: ["pencil/**"]
+    paths: [".github/workflows/pencil-builder.yml"]
+
+env:
+  IMAGE: ghcr.io/pencilbeauty/chatbotx-builder
+  IMAGE_TAG: 1.28.0-pencil.1
+
+concurrency:
+  group: pencil-builder-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+
+      # Same reason as release.yml: the compile peaks near the runner's 16 GB.
+      - name: Add swap
+        run: |
+          set -euo pipefail
+          df -h / /mnt || true
+          for dir in /mnt /; do
+            [ -d "$dir" ] || continue
+            [ "$(findmnt -n -o FSTYPE -T "$dir")" != "tmpfs" ] || continue
+            free_gb=$(df -BG --output=avail "$dir" | tail -1 | tr -dc '0-9')
+            [ "$free_gb" -ge 36 ] || continue
+            f="${dir%/}/ci-build.swap"
+            sudo fallocate -l 16G "$f"
+            sudo chmod 600 "$f"
+            sudo mkswap "$f"
+            sudo swapon "$f"
+            break
+          done
+          free -h
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ./apps/builder/docker/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: ${{ env.IMAGE }}:${{ env.IMAGE_TAG }}
