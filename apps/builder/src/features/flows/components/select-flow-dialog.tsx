@@ -117,7 +117,10 @@ function ConversationFlowDialog({
   const workspaceId = conversation?.workspaceId ?? ""
   const { data: flows } = useFlows(workspaceId, {
     enabled: open,
-    filter: templateStartType ? { startType: templateStartType } : undefined,
+    filter: {
+      enableInInbox: true,
+      ...(templateStartType ? { startType: templateStartType } : {}),
+    },
   })
   const { data: whatsappTemplateIds } = useQuery(
     orpc.whatsappMessageTemplateAPIs.listWhatsappMessageTemplatesInternalAPI.queryOptions(

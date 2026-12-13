@@ -97,7 +97,11 @@ export class ConditionEvaluator {
           workspace,
         )
 
+      // `value: "bot"` skips transfers a member made (replying, sending a flow
+      // or switching the bot off), so staff are not alerted to their own chat.
       case triggerEventTypes.enum.conversationTransferredToHuman:
+        return value !== "bot" || !eventData.eventData.transferredBy
+
       case triggerEventTypes.enum.conversationTransferredToBot:
       case triggerEventTypes.enum.newContact:
       case triggerEventTypes.enum.contactUnsubscribedFormBroadcast:

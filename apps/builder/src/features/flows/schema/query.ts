@@ -33,6 +33,8 @@ export const listFlowsRequest = basePaginationRequest.extend({
   name: z.string().nullish(),
   folderId: zodBigintAsString().nullish(),
   active: z.boolean().nullish(),
+  /** Only flows staff may start from the inbox. */
+  enableInInbox: z.boolean().nullish(),
   startType: z.string().nullish(),
   integrationWhatsappId: zodBigintAsString().nullish(),
   /** Resolves `integrationWhatsappId` from this inbox when it is not given. */

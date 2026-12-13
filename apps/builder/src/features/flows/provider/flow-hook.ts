@@ -6,6 +6,8 @@ import { useWorkspaceId } from "@/hooks/routing"
 import { orpc } from "@/lib/orpc/query"
 
 export type FlowStateFilter = {
+  /** Only flows staff may start from the inbox (the Flows page's Inbox switch). */
+  enableInInbox?: boolean
   startType?: string
   /** Only flows a closed messaging window accepts (active, published, first step). */
   sendableWhenClosed?: boolean
