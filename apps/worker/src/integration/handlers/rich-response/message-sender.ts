@@ -38,7 +38,8 @@ import {
   buildRichButtonPayloadEntry,
   parseRichButtonPayload,
 } from "./button-payload"
-import { MAX_BUTTON_LABEL_LENGTH, MESSAGE_ORDER_DELAY_MS } from "./constants"
+import { waitForChatJobCompletion } from "../../utils/message"
+import { MAX_BUTTON_LABEL_LENGTH } from "./constants"
 
 type ConvertedRichStep = {
   step:
@@ -59,21 +60,21 @@ type RichButtonInput = {
   payload?: string
 }
 
+// Sends one message at a time, each after the previous one is delivered: the
+// chat worker runs jobs concurrently, so jobs queued together can reach the
+// channel out of order. A number item is a pause before the next message.
 export async function sendRichMessages(
   items: RichResponseItem[],
   context: RichResponseContext,
   trackingContext?: BotResponseTrackingContext,
 ): Promise<{ enqueued: number; skipped: number }> {
-  let cumulativeDelayMs = 0
-  let lastMessageDelayMs = -MESSAGE_ORDER_DELAY_MS
+  let pendingDelayMs = 0
   let messageIndex = 0
   let candidateMessages = 0
 
-  const jobs: Parameters<typeof chatQueue.addBulk>[0] = []
-
   for (const item of items) {
     if (typeof item === "number") {
-      cumulativeDelayMs += item * 1000
+      pendingDelayMs += item * 1000
       continue
     }
 
@@ -83,15 +84,9 @@ export async function sendRichMessages(
       continue
     }
 
-    const scheduledDelayMs = Math.max(
-      cumulativeDelayMs,
-      lastMessageDelayMs + MESSAGE_ORDER_DELAY_MS,
-    )
-    lastMessageDelayMs = scheduledDelayMs
-
-    jobs.push({
-      name: ChatJobAction.sendFlowMessage,
-      data: {
+    const job = await chatQueue.add(
+      ChatJobAction.sendFlowMessage,
+      {
         type: ChatJobAction.sendFlowMessage,
         data: {
           conversationId: context.conversationId,
@@ -105,8 +100,8 @@ export async function sendRichMessages(
           },
         },
       },
-      opts: {
-        delay: scheduledDelayMs,
+      {
+        delay: pendingDelayMs,
         jobId: [
           "rich-response-message",
           context.conversationId,
@@ -114,17 +109,18 @@ export async function sendRichMessages(
           String(messageIndex),
         ].join("-"),
       },
-    })
+    )
+    pendingDelayMs = 0
     messageIndex += 1
-  }
-
-  if (jobs.length > 0) {
-    await chatQueue.addBulk(jobs)
+    await waitForChatJobCompletion(job, {
+      conversationId: context.conversationId,
+      executionId: context.executionId,
+    })
   }
 
   return {
-    enqueued: jobs.length,
-    skipped: candidateMessages - jobs.length,
+    enqueued: messageIndex,
+    skipped: candidateMessages - messageIndex,
   }
 }
 
