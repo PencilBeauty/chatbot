@@ -46,6 +46,7 @@ export type McpClientLike = {
 export type McpClientConstructor = new (params: {
   url: string
   auth: AIMcpServerAuth
+  contextHeaders?: Record<string, string>
   name: string
 }) => McpClientLike
 
@@ -65,9 +66,11 @@ export async function getMCPServerTools(
     McpClient: McpClientConstructor
     normalizeMcpContent: (content: JsonValue) => JsonValue
     resolveToken?: (token: string) => Promise<McpTokenResolution>
+    contextHeaders?: Record<string, string>
   },
 ): Promise<{ tools: ToolSet; clients: McpClientLike[] }> {
-  const { McpClient, normalizeMcpContent, resolveToken } = options
+  const { McpClient, normalizeMcpContent, resolveToken, contextHeaders } =
+    options
   try {
     const tools: ToolSet = {}
     const clients: McpClientLike[] = []
@@ -101,6 +104,7 @@ export async function getMCPServerTools(
         const client = new McpClient({
           url: mcpServer.url,
           auth,
+          contextHeaders,
           name: mcpServer.name,
         })
 

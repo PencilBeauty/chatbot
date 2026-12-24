@@ -27,6 +27,7 @@ export interface ToolsetOptions {
     McpClient: McpClientConstructor
     normalizeMcpContent: (content: JsonValue) => JsonValue
     resolveToken?: (token: string) => Promise<McpTokenResolution>
+    contextHeaders?: Record<string, string>
   }
   systemFunctionContextGetter?: () => Promise<SystemFunctionContext | null>
   systemToolExecutors?: SystemToolExecutors

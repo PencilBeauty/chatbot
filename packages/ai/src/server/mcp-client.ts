@@ -25,6 +25,7 @@ const mcpKy = ky.create({
 
 export interface McpClientOptions {
   auth: AIMcpServerAuth
+  contextHeaders?: Record<string, string>
   name?: string
   url: string
 }
@@ -67,6 +68,7 @@ export class McpClient {
   private readonly url: string
   private readonly auth: AIMcpServerAuth
   private readonly name: string
+  private readonly contextHeaders: Record<string, string>
   private initialized = false
   private isLegacy = false
   private requestIdCounter = 0
@@ -77,6 +79,7 @@ export class McpClient {
     this.url = options.url
     this.auth = options.auth
     this.name = options.name ?? "MCP Server"
+    this.contextHeaders = options.contextHeaders ?? {}
   }
 
   private ensureSafeEndpoint(): Promise<void> {
@@ -103,6 +106,7 @@ export class McpClient {
 
   private getHeaders(): Record<string, string> {
     const headers: Record<string, string> = {
+      ...this.contextHeaders,
       Accept: "application/json, text/event-stream",
       "Content-Type": "application/json",
     }

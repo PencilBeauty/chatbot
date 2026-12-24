@@ -40,7 +40,10 @@ import {
   createAgentToolStatsCollector,
 } from "./agent-tool-stats"
 import { logProviderAttempt } from "./provider-attempt-logger"
-import { createMcpTokenResolver } from "./resolve-mcp-token"
+import {
+  createMcpTokenResolver,
+  mcpConversationHeaders,
+} from "./resolve-mcp-token"
 
 export type ReplyByAIProps = {
   conversation: ConversationModel
@@ -99,6 +102,7 @@ export async function runAIAgentRunner(
       McpClient,
       normalizeMcpContent,
       resolveToken: createMcpTokenResolver(props.conversation.workspaceId),
+      contextHeaders: mcpConversationHeaders(props.conversation),
     },
   })
 

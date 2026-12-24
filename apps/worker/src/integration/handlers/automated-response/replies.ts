@@ -67,7 +67,10 @@ import {
   createAgentToolStatsCollector,
 } from "../shared/agent-tool-stats"
 import { logProviderAttempt } from "../shared/provider-attempt-logger"
-import { createMcpTokenResolver } from "../shared/resolve-mcp-token"
+import {
+  createMcpTokenResolver,
+  mcpConversationHeaders,
+} from "../shared/resolve-mcp-token"
 import { resolveAdContextPrompt } from "./ad-context"
 import { triggerDefaultReplyFlow } from "./default-reply"
 import { handleRichAIReply } from "./rich-reply"
@@ -460,6 +463,7 @@ function createReplyToolset(options: {
       McpClient,
       normalizeMcpContent,
       resolveToken: createMcpTokenResolver(conversation.workspaceId),
+      contextHeaders: mcpConversationHeaders(conversation),
     },
   }).then((toolset) => ({
     cleanup: toolset.cleanup,
