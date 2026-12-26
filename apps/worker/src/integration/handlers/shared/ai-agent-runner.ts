@@ -32,9 +32,10 @@ import type {
   ConversationModel,
 } from "@chatbotx.io/database/types"
 import { contactVariableService } from "@chatbotx.io/variables"
-import { isStepCount, type ModelMessage, streamText, type ToolSet } from "ai"
+import { type ModelMessage, streamText, type ToolSet } from "ai"
 import { normalizeError } from "universal-error-normalizer"
 import { logger } from "../../../lib/logger"
+import { agentStepLimit } from "./agent-step-limit"
 import {
   type AgentToolStats,
   createAgentToolStatsCollector,
@@ -206,7 +207,7 @@ async function runAIReplyInternal(
       temperature: aiAgent.temperature,
       tools,
       toolChoice: hasTools ? "auto" : "none",
-      stopWhen: isStepCount(5),
+      ...agentStepLimit,
       timeout: {
         totalMs: aiTimeouts.aiTotal,
         stepMs: aiTimeouts.aiStep,

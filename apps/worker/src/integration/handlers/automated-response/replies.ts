@@ -66,6 +66,7 @@ import {
   type AgentToolStats,
   createAgentToolStatsCollector,
 } from "../shared/agent-tool-stats"
+import { agentStepLimit } from "../shared/agent-step-limit"
 import { logProviderAttempt } from "../shared/provider-attempt-logger"
 import {
   createMcpTokenResolver,
@@ -893,7 +894,7 @@ async function runAIReply(
       temperature: aiAgent.temperature,
       tools,
       toolChoice: hasTools ? "auto" : "none",
-      stopWhen: isStepCount(5),
+      ...agentStepLimit,
       timeout: {
         totalMs: aiTimeouts.aiTotal,
         stepMs: aiTimeouts.aiStep,
