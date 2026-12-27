@@ -207,10 +207,40 @@ export function parseRichResponse(text: string): RichResponseParseResult {
 
   const result = richResponseSchema.safeParse(parsed)
   if (!result.success) {
-    return { ok: false, reason: "schema_error", text }
+    return salvageRichResponse(parsed, text)
   }
 
   return { ok: true, data: result.data }
+}
+
+// A reply that fails the schema as a whole still answers the guest: keep the messages and
+// actions that are valid on their own, else send its text as plain text. Never drop it silently.
+function salvageRichResponse(parsed: unknown, text: string): RichResponseParseResult {
+  const record = parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : {}
+  const keep = <T>(items: unknown, schema: z.ZodType<T>): T[] =>
+    Array.isArray(items)
+      ? items.flatMap((item) => {
+          const checked = schema.safeParse(item)
+          return checked.success ? [checked.data] : []
+        })
+      : []
+  const messages = keep(record.messages, richMessageSchema)
+  const actions = keep(record.actions, richActionSchema)
+  if (messages.length > 0) {
+    return { ok: true, data: { messages, actions } }
+  }
+  const plain = collectTexts(record.messages ?? parsed).join("\n").trim()
+  return plain ? { ok: false, reason: "plain_text", text: plain } : { ok: false, reason: "schema_error", text }
+}
+
+function collectTexts(value: unknown): string[] {
+  if (Array.isArray(value)) return value.flatMap(collectTexts)
+  if (value && typeof value === "object") {
+    return Object.entries(value).flatMap(([key, item]) =>
+      key === "text" && typeof item === "string" ? [item] : typeof item === "object" ? collectTexts(item) : [],
+    )
+  }
+  return []
 }
 
 function stripMarkdownJsonFence(text: string): string {
