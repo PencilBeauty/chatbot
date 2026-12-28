@@ -138,7 +138,19 @@ export function isSameContextMessage(
   )
 }
 
+// A guest message with no text is a photo, sticker or file. Dropping it would hide from the
+// model that something was sent (a photo then "how much for this?" would read as text alone),
+// so it enters the history as a note the model can act on (e.g. with the image reader).
+const ATTACHMENT_ONLY_NOTE =
+  "[The guest sent a photo, sticker or file with no text. Read it with the image or document reader before answering about it.]"
+
 export const aiContextService = {
+  /** The text a stored message contributes to the AI history, or null to leave it out. */
+  contextTextOf(msg: { text?: string | null; senderType?: string | null }): string | null {
+    if (msg.text) return msg.text
+    return msg.senderType === "contact" ? ATTACHMENT_ONLY_NOTE : null
+  },
+
   /**
    * Normalize any message format to AIMessage for context storage
    */
@@ -245,7 +257,8 @@ export const aiContextService = {
   mapDbMessagesToContext(dbMessages: DBConversationMessage[]): AIMessage[] {
     return dbMessages
       .flatMap((msg) => {
-        if (!msg.text) {
+        const text = aiContextService.contextTextOf(msg)
+        if (!text) {
           return []
         }
 
@@ -262,7 +275,7 @@ export const aiContextService = {
         const normalized = this.normalizeMessageForContext(
           {
             role,
-            content: msg.text,
+            content: text,
           },
           {
             messageId: msg.id,

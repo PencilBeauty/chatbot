@@ -8,7 +8,7 @@ on:
 
 env:
   IMAGE: ghcr.io/pencilbeauty/chatbotx-worker
-  IMAGE_TAG: 1.28.0-pencil.5
+  IMAGE_TAG: 1.28.0-pencil.6
 
 concurrency:
   group: pencil-worker-${{ github.ref }}
