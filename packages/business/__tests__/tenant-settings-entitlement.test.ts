@@ -85,7 +85,7 @@ describe("resolveTenantSettings — enterprise entitlement gating", () => {
     expect(settings.name).toBe("ChatbotX")
     expect(settings.logoLightUrl).toBe(`${BUILDER_URL}/brand/logo_white.svg`)
     expect(settings.logoDarkUrl).toBe(`${BUILDER_URL}/brand/logo_black.svg`)
-    expect(settings.faviconUrl).toBe(`${BUILDER_URL}/brand/icon_black.svg`)
+    expect(settings.faviconUrl).toBe(`${BUILDER_URL}/brand/favicon/favicon-96x96.png`)
     expect(settings.theme).toBeNull()
     expect(settings.customJS).toBeNull()
     expect(settings.customCSS).toBeNull()

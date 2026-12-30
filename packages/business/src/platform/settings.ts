@@ -51,7 +51,7 @@ const buildDefaults = (helpItems: TenantHelpItemModel[]): TenantSettings => {
     name: env.APP_NAME,
     logoLightUrl: `${derived.appUrl}/brand/logo_white.svg`,
     logoDarkUrl: `${derived.appUrl}/brand/logo_black.svg`,
-    faviconUrl: `${derived.appUrl}/brand/icon_black.svg`,
+    faviconUrl: `${derived.appUrl}/brand/favicon/favicon-96x96.png`,
     theme: null,
     customJS: null,
     customCSS: null,
@@ -99,7 +99,7 @@ const applyCustomDomain = (
     storageUrl: derived.storageUrl,
     logoLightUrl: `${derived.appUrl}/brand/logo_white.svg`,
     logoDarkUrl: `${derived.appUrl}/brand/logo_black.svg`,
-    faviconUrl: `${derived.appUrl}/brand/icon_black.svg`,
+    faviconUrl: `${derived.appUrl}/brand/favicon/favicon-96x96.png`,
   }
 }
 
