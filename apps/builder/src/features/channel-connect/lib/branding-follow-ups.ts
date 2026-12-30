@@ -10,6 +10,7 @@ import type { ChannelType } from "@chatbotx.io/database/partials"
 import type { WorkspaceModel } from "@chatbotx.io/database/types"
 import type { AuthValue, Context } from "@chatbotx.io/sdk"
 import {
+  BRANDING_ENABLED,
   BRANDING_TITLE,
   getBrandingUrl,
 } from "@/features/integration-webchat/lib"
@@ -73,6 +74,9 @@ export async function runBrandingFollowUps<TAuth extends AuthValue>(input: {
   })
 
   const pushBrandingAndPersist = async () => {
+    if (!BRANDING_ENABLED) {
+      return
+    }
     await integration.runChannelHandler("bot", "addBranding", {
       ctx: brandingCtx,
       title: BRANDING_TITLE,
