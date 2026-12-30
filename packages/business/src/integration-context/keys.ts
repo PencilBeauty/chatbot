@@ -7,6 +7,9 @@ export const integrationContextEnv = () =>
       NEXT_PUBLIC_EDITION: z
         .enum(["community", "enterprise", "cloud"])
         .default("community"),
+      // Product name in the tab title, emails and sidebar when no tenant
+      // brand applies. One value per deployment.
+      APP_NAME: z.string().trim().min(1).default("ChatbotX"),
       NEXT_PUBLIC_BUILDER_URL: z.url().default("http://localhost:3123"),
       NEXT_PUBLIC_STORAGE_URL: z.url().optional(),
       FORCE_PUBLIC_HTTPS: z.stringbool().optional().default(false),
