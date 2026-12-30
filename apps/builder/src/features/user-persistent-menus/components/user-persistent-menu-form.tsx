@@ -12,6 +12,7 @@ import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import PersistentMenuField from "@/features/integration-webchat/components/persistent-menu-field"
 import {
+  BRANDING_ENABLED,
   BRANDING_TITLE,
   getBrandingUrl,
 } from "@/features/integration-webchat/lib"
@@ -76,13 +77,17 @@ export function UserPersistentMenuForm({
         mode: "onChange",
         defaultValues: {
           name: menu?.name ?? "",
-          persistentMenus: menu?.menus ?? [
-            {
-              label: BRANDING_TITLE,
-              type: "url" as const,
-              url: getBrandingUrl(channelTypes.enum.messenger, appUrl),
-            },
-          ],
+          persistentMenus:
+            menu?.menus ??
+            (BRANDING_ENABLED
+              ? [
+                  {
+                    label: BRANDING_TITLE,
+                    type: "url" as const,
+                    url: getBrandingUrl(channelTypes.enum.messenger, appUrl),
+                  },
+                ]
+              : []),
         },
       },
     },

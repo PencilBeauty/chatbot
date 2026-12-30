@@ -9,7 +9,7 @@ on:
 
 env:
   IMAGE: ghcr.io/pencilbeauty/chatbotx-builder
-  IMAGE_TAG: 1.28.0-pencil.1
+  IMAGE_TAG: 1.28.0-pencil.2
 
 concurrency:
   group: pencil-builder-${{ github.ref }}

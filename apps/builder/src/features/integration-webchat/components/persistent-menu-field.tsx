@@ -31,7 +31,7 @@ import { useFieldArray, useFormContext, useWatch } from "react-hook-form"
 import { isCommunity } from "@/env"
 import { useFlowSelectOptions } from "@/features/flows/provider/flow-hook"
 import { useTenantSettings } from "@/features/tenant"
-import { BRANDING_TITLE, getBrandingUrl } from "../lib"
+import { BRANDING_ENABLED, BRANDING_TITLE, getBrandingUrl } from "../lib"
 
 type PersistentMenuTypeOption = {
   value: WebchatPersistentMenuType
@@ -142,7 +142,11 @@ export default function PersistentMenuField({
   )
 
   useEffect(() => {
-    if (brandingIndex === -1 && !brandingRemovedByUser.current) {
+    if (
+      BRANDING_ENABLED &&
+      brandingIndex === -1 &&
+      !brandingRemovedByUser.current
+    ) {
       prependPersistentMenus({
         label: BRANDING_TITLE,
         type: webchatPersistentMenuType.enum.url,

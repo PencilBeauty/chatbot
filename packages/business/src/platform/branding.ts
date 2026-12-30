@@ -8,6 +8,13 @@ import type { ChannelType } from "@chatbotx.io/database/partials"
 export const BRANDING_TITLE = "⚡ Built with chatbotx.io"
 
 /**
+ * Pencil: no "Built with" persistent-menu entry on any channel. Every path that
+ * adds the entry (channel connect, settings forms, the webchat read path) checks
+ * this flag; `ensureBrandingMenuEntry` strips an entry already stored.
+ */
+export const BRANDING_ENABLED = false
+
+/**
  * Build the canonical branding URL for a channel's persistent menu. Pure — the
  * caller supplies the resolved `appUrl` and an `isCommunity` flag from its own
  * (client- or server-safe) env so this module pulls in no env dependencies.
@@ -63,6 +70,14 @@ export function ensureBrandingMenuEntry<T extends BrandableMenuItem>(
   menus: readonly T[],
   entry: { label: string; url: string },
 ): (T | BrandingMenuEntry)[] {
+  if (!BRANDING_ENABLED) {
+    return menus.filter(
+      (menu) =>
+        menu.type !== "url" ||
+        (menu.url !== entry.url &&
+          (menu as { label?: string }).label !== entry.label),
+    )
+  }
   const hasBranding = menus.some(
     (menu) => menu.type === "url" && menu.url === entry.url,
   )
